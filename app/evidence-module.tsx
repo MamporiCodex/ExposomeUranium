@@ -19,7 +19,7 @@ type Rec = {
 const SEAL_KEY = "exposome-uranium-seal-v1";
 // Anchor reference is provisioned per client during onboarding. Kept generic in
 // the UI so the underlying ledger mechanism is not disclosed publicly.
-const ANCHOR_REFERENCE = process.env.NEXT_PUBLIC_HEDERA_TOPIC_ID || "";
+const ANCHOR_REFERENCE = process.env.NEXT_PUBLIC_ANCHOR_REFERENCE || "";
 
 function shortHash(hash: string) {
   if (!hash) return "-";
@@ -93,9 +93,9 @@ export default function EvidenceModule({
       record_count: records.length,
       algo: "sha-256",
       status: "pending",
-      hedera_topic_id: topic,
-      hedera_sequence: null,
-      consensus_timestamp: null,
+      anchor_reference: topic,
+      anchor_sequence: null,
+      notarized_at: null,
       tx_id: null,
       sealed_at: new Date().toISOString(),
     };
@@ -208,15 +208,15 @@ export default function EvidenceModule({
           </div>
           <div className="stat-tile">
             <span>Anchor reference</span>
-            <strong>{seal?.hedera_topic_id || ANCHOR_REFERENCE || "Provisioned per client"}</strong>
+            <strong>{seal?.anchor_reference || ANCHOR_REFERENCE || "Provisioned per client"}</strong>
           </div>
           <div className="stat-tile">
             <span>Anchor sequence</span>
-            <strong>{seal?.hedera_sequence ?? "-"}</strong>
+            <strong>{seal?.anchor_sequence ?? "-"}</strong>
           </div>
           <div className="stat-tile">
             <span>Notarized timestamp</span>
-            <strong className="hash-value">{seal?.consensus_timestamp || "-"}</strong>
+            <strong className="hash-value">{seal?.notarized_at || "-"}</strong>
           </div>
         </div>
         {!anchored && (

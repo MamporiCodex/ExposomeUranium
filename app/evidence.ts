@@ -1,8 +1,8 @@
 // Evidence-grade Exposure Data Integrity (EDI) primitives.
 // Deterministic canonical serialisation + SHA-256 content hashing so any change
 // to a record is detectable, and a Merkle-style evidence root that can be
-// anchored to Hedera Consensus Service for tamper-evident, externally
-// verifiable proof. All hashing runs in the browser via Web Crypto.
+// anchored to an independent, tamper-proof ledger for externally verifiable
+// proof. All hashing runs in the browser via Web Crypto.
 
 export function canonicalize(value: unknown): string {
   if (value === null || typeof value !== "object") return JSON.stringify(value);

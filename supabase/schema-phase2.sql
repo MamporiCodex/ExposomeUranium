@@ -2,7 +2,7 @@
 -- Run once in the Supabase SQL editor for project mlxypuqxadlwowtbvrot.
 -- Namespaced eu_ because the project is shared with other Risk Exposome apps.
 -- This is additive to phase 1 (eu_workspaces) and provides the audit-grade,
--- per-worker, Hedera-anchorable data model.
+-- per-worker, ledger-anchorable data model.
 
 -- ------------------------------------------------------------------ orgs + RBAC
 create table if not exists public.eu_orgs (
@@ -131,10 +131,10 @@ create table if not exists public.eu_evidence (
   algo                text not null default 'sha-256',
   status              text not null default 'pending'
                       check (status in ('pending', 'anchored', 'failed')),
-  hedera_network      text default 'testnet',
-  hedera_topic_id     text,
-  hedera_sequence     bigint,
-  consensus_timestamp text,
+  anchor_network      text,
+  anchor_reference    text,
+  anchor_sequence     bigint,
+  notarized_at        text,
   tx_id               text,
   sealed_by           uuid references auth.users (id),
   sealed_at           timestamptz not null default now(),

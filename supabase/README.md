@@ -49,5 +49,6 @@ Invoke it after a seal, or on a schedule (Supabase cron / pg_cron). Optionally
 route to the existing **SRG-EDI** service (`PackerM3/srg-edi`, FastAPI + Hedera
 HCS) instead of this function — the on-chain message format is compatible.
 
-To surface the topic in the UI, set on Vercel:
-`NEXT_PUBLIC_HEDERA_NETWORK`, `NEXT_PUBLIC_HEDERA_TOPIC_ID`.
+To surface the anchor reference in the UI, set on Vercel the neutral-named var
+`NEXT_PUBLIC_ANCHOR_REFERENCE` (kept generic so the ledger vendor is not exposed
+client-side; map it to your HCS topic id).

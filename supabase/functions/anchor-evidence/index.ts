@@ -61,10 +61,10 @@ Deno.serve(async (_req) => {
         .from("eu_evidence")
         .update({
           status: "anchored",
-          hedera_network: network,
-          hedera_topic_id: topicId,
-          hedera_sequence: receipt.topicSequenceNumber?.toNumber() ?? null,
-          consensus_timestamp: consensus,
+          anchor_network: network,
+          anchor_reference: topicId,
+          anchor_sequence: receipt.topicSequenceNumber?.toNumber() ?? null,
+          notarized_at: consensus,
           tx_id: submit.transactionId?.toString() ?? null,
         })
         .eq("user_id", row.user_id);

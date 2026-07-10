@@ -16,9 +16,9 @@ export type EvidenceRow = {
   record_count: number;
   algo: string;
   status: string;
-  hedera_topic_id: string | null;
-  hedera_sequence: number | null;
-  consensus_timestamp: string | null;
+  anchor_reference: string | null;
+  anchor_sequence: number | null;
+  notarized_at: string | null;
   tx_id: string | null;
   sealed_at: string;
 };
@@ -162,7 +162,7 @@ export function useCloud(): CloudApi {
     if (!supabase || !session) return null;
     const { data, error: err } = await supabase
       .from(EVIDENCE_TABLE)
-      .select("root_hash, record_count, algo, status, hedera_topic_id, hedera_sequence, consensus_timestamp, tx_id, sealed_at")
+      .select("root_hash, record_count, algo, status, anchor_reference, anchor_sequence, notarized_at, tx_id, sealed_at")
       .eq("user_id", session.user.id)
       .maybeSingle();
     if (err) return null;
@@ -178,16 +178,16 @@ export function useCloud(): CloudApi {
         record_count: recordCount,
         algo: "sha-256",
         status: "pending",
-        hedera_topic_id: topicId,
-        hedera_sequence: null,
-        consensus_timestamp: null,
+        anchor_reference: topicId,
+        anchor_sequence: null,
+        notarized_at: null,
         tx_id: null,
         sealed_at: new Date().toISOString(),
       };
       const { data, error: err } = await supabase
         .from(EVIDENCE_TABLE)
         .upsert(row, { onConflict: "user_id" })
-        .select("root_hash, record_count, algo, status, hedera_topic_id, hedera_sequence, consensus_timestamp, tx_id, sealed_at")
+        .select("root_hash, record_count, algo, status, anchor_reference, anchor_sequence, notarized_at, tx_id, sealed_at")
         .maybeSingle();
       if (err) {
         setNotice("Evidence seal held locally - run the phase-2 schema to enable cloud anchoring.");
