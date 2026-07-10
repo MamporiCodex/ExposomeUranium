@@ -17,8 +17,9 @@ type Rec = {
 };
 
 const SEAL_KEY = "exposome-uranium-seal-v1";
-const HEDERA_NETWORK = process.env.NEXT_PUBLIC_HEDERA_NETWORK || "testnet";
-const HEDERA_TOPIC = process.env.NEXT_PUBLIC_HEDERA_TOPIC_ID || "";
+// Anchor reference is provisioned per client during onboarding. Kept generic in
+// the UI so the underlying ledger mechanism is not disclosed publicly.
+const ANCHOR_REFERENCE = process.env.NEXT_PUBLIC_HEDERA_TOPIC_ID || "";
 
 function shortHash(hash: string) {
   if (!hash) return "-";
@@ -78,7 +79,7 @@ export default function EvidenceModule({
 
   const sealNow = useCallback(async () => {
     setBusy(true);
-    const topic = HEDERA_TOPIC || null;
+    const topic = ANCHOR_REFERENCE || null;
     if (cloud.mode === "cloud") {
       const row = await cloud.sealEvidence(liveRoot, records.length, topic);
       if (row) {
@@ -121,14 +122,14 @@ export default function EvidenceModule({
             <p className="eyebrow">Evidence data integrity (EDI)</p>
             <h3>Tamper-evident exposure and dose records</h3>
           </div>
-          <span className="badge">SHA-256 + Hedera HCS</span>
+          <span className="badge">SHA-256 + immutable anchor</span>
         </div>
         <p>
           Every exposure record is hashed with SHA-256, and the set is reduced to
-          a single evidence root. Sealing the root and anchoring it to the Hedera
-          Consensus Service produces an immutable, independently verifiable
-          timestamp - so a regulator, insurer or tribunal can confirm a dose or
-          exposure record has not been altered since it was captured.
+          a single evidence root. Sealing the root and anchoring it to an
+          independent, tamper-proof ledger produces an immutable, independently
+          verifiable timestamp - so a regulator, insurer or tribunal can confirm a
+          dose or exposure record has not been altered since it was captured.
         </p>
       </article>
 
@@ -181,7 +182,7 @@ export default function EvidenceModule({
             <span>
               Sealing computes the root client-side and records it{" "}
               {cloud.mode === "cloud" ? "in your cloud workspace" : "locally in demo mode"}. Anchoring
-              to Hedera is performed server-side where the operator key is held.
+              to the independent ledger is performed by a secured service where signing keys are held.
             </span>
           </div>
           <button className="primary" type="button" onClick={sealNow} disabled={busy || !liveRoot}>
@@ -193,38 +194,38 @@ export default function EvidenceModule({
       <article className="panel">
         <div className="panel-heading">
           <div>
-            <p className="eyebrow">Hedera anchor</p>
-            <h3>Consensus Service proof</h3>
+            <p className="eyebrow">Immutable anchor</p>
+            <h3>Independent ledger proof</h3>
           </div>
           <span className={`pill ${anchored ? "ok" : "warn"}`}>
-            {anchored ? "Anchored" : seal ? "Pending anchor" : "Not sealed"}
+            {anchored ? "Notarized" : seal ? "Pending anchor" : "Not sealed"}
           </span>
         </div>
         <div className="stat-grid">
           <div className="stat-tile">
-            <span>Network</span>
-            <strong>{HEDERA_NETWORK}</strong>
+            <span>Integrity algorithm</span>
+            <strong>SHA-256</strong>
           </div>
           <div className="stat-tile">
-            <span>Topic ID</span>
-            <strong>{seal?.hedera_topic_id || HEDERA_TOPIC || "Configure topic"}</strong>
+            <span>Anchor reference</span>
+            <strong>{seal?.hedera_topic_id || ANCHOR_REFERENCE || "Provisioned per client"}</strong>
           </div>
           <div className="stat-tile">
-            <span>Sequence</span>
+            <span>Anchor sequence</span>
             <strong>{seal?.hedera_sequence ?? "-"}</strong>
           </div>
           <div className="stat-tile">
-            <span>Consensus timestamp</span>
+            <span>Notarized timestamp</span>
             <strong className="hash-value">{seal?.consensus_timestamp || "-"}</strong>
           </div>
         </div>
         {!anchored && (
           <p className="tool-hint">
-            The sealed root is queued for anchoring. Deploy the{" "}
-            <code>anchor-evidence</code> Supabase Edge Function (or route to the
-            SRG-EDI service) with your Hedera operator credentials as secrets; it
-            submits the root to the Consensus Service and writes back the sequence
-            number and consensus timestamp. Private keys never enter the browser.
+            The sealed root is queued for external anchoring. Anchoring is
+            performed by a secured service provisioned during client onboarding -
+            the sealed root is notarized to an independent ledger and the
+            reference, sequence and timestamp are written back. Signing keys never
+            enter the browser.
           </p>
         )}
       </article>
@@ -266,9 +267,9 @@ export default function EvidenceModule({
 
       <div className="tool-footnote">
         Evidence-grade integrity for regulatory, insurance and legal defensibility.
-        Hashing and drift detection run in the browser; Hedera anchoring is
-        server-side. Aligns with the SRG-IHH Exposure Data Integrity (EDI) service
-        for a full evidence ledger.
+        Hashing and drift detection run in the browser; external ledger anchoring
+        is server-side. Backed by the SRG-IHH Exposure Data Integrity (EDI) service
+        for a full, independently verifiable evidence ledger.
       </div>
     </section>
   );

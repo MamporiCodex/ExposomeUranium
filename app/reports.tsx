@@ -606,8 +606,8 @@ export default function ReportsModule({ data }: { data: ReportData }) {
         <p className="report-footnote">
           Auto-generated from data entered in this session. This proof-of-concept
           renders regulatory-grade output from live inputs. Production deployment
-          adds Supabase persistence, per-worker identity, role-based access and
-          Hedera-anchored EDI evidence integrity for tamper-evident dose and
+          adds secure cloud persistence, per-worker identity, role-based access and
+          independently anchored evidence integrity for tamper-evident dose and
           exposure records. Figures are decision support and must be reviewed and
           signed by the accountable RPO, occupational physician and hygienist
           before regulatory submission.

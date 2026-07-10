@@ -212,7 +212,7 @@ export default function DoseRecords({ cloud }: { cloud: CloudApi }) {
         <p className="tool-hint" style={{ marginTop: "12px" }}>
           Occupational limit 20 mSv/y averaged over 5 years. Each record is
           content-hashed and, when signed in, stored per-worker in the normalized
-          dose table ready for individual Hedera anchoring.
+          dose table ready for individual evidence anchoring.
         </p>
       </article>
     </section>

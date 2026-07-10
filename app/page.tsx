@@ -1027,6 +1027,37 @@ export default function Home() {
 
         {activeTab === "Medical Surveillance" && (
           <section className="program-workspace">
+            <article className="panel">
+              <div className="panel-heading">
+                <div>
+                  <p className="eyebrow">Integrated occupational medicine</p>
+                  <h3>Portable lifetime medical profile</h3>
+                </div>
+                <span className="badge">Connected app</span>
+              </div>
+              <p className="program-intro-text">
+                Medical surveillance gains rigour when each worker carries a
+                continuous, portable medical history. OccuPass provides a lifetime
+                Occupational Medicine Profile that travels with the worker across
+                employers - defeating the re-baselining trap and giving every
+                fitness, exposure and health record a defensible longitudinal
+                baseline.
+              </p>
+              <a
+                className="integration-card"
+                href="https://occupass-virid.vercel.app"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <h4>OccuPass</h4>
+                <span>
+                  Portable lifetime Occupational Medicine Profile for mine workers.
+                  Continuous history across employers, medical fitness continuity
+                  and worker-consented record portability.
+                </span>
+                <b>Open OccuPass -&gt;</b>
+              </a>
+            </article>
             <MasterMedicalSurveillance />
             <article className="panel">
               <div className="panel-heading">
