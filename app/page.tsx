@@ -13,6 +13,7 @@ import {
   CommunityExposureTool,
   StatisticalAnalysisTool,
 } from "./tools";
+import ReportsModule from "./reports";
 
 type Status = "Compliant" | "Watch" | "Exceedance";
 type Severity = "Critical" | "High" | "Medium" | "Closed";
@@ -53,6 +54,7 @@ const tabs = [
   "Uranium Programs",
   "OEL Library",
   "Compliance Matrix",
+  "Reports",
   "Action Control",
 ];
 
@@ -1050,6 +1052,22 @@ export default function Home() {
             checklist={checklist}
             setChecklist={setChecklist}
             checklistComplete={checklistComplete}
+          />
+        )}
+
+        {activeTab === "Reports" && (
+          <ReportsModule
+            data={{
+              exposureRecords,
+              actions,
+              checklist,
+              areas,
+              legalFramework,
+              healthCohorts,
+              masterMedicalPrograms,
+              exposureIndex,
+              exceedances,
+            }}
           />
         )}
 
