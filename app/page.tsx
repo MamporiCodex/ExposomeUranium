@@ -8,6 +8,11 @@ import {
   useMemo,
   useState,
 } from "react";
+import {
+  BiologicalMonitoringTool,
+  CommunityExposureTool,
+  StatisticalAnalysisTool,
+} from "./tools";
 
 type Status = "Compliant" | "Watch" | "Exceedance";
 type Severity = "Critical" | "High" | "Medium" | "Closed";
@@ -1004,6 +1009,7 @@ export default function Home() {
 
         {activeTab === "Statistical Analysis" && (
           <section className="program-workspace">
+            <StatisticalAnalysisTool />
             <StatisticalAnalysis />
             <ExposureModelling />
           </section>
@@ -1011,6 +1017,7 @@ export default function Home() {
 
         {activeTab === "Biological Monitoring" && (
           <section className="program-workspace">
+            <BiologicalMonitoringTool />
             <BiologicalMonitoring />
             <MasterMedicalSurveillance />
           </section>
@@ -1018,6 +1025,7 @@ export default function Home() {
 
         {activeTab === "Community Exposure" && (
           <section className="program-workspace">
+            <CommunityExposureTool />
             <CommunityExposure />
             <ExposureScienceModel />
           </section>
