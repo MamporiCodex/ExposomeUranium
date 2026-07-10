@@ -39,6 +39,29 @@ returns boolean language sql stable security definer set search_path = public as
   );
 $$;
 
+-- Bootstrap: return the caller's org, creating one (owner membership) on first
+-- use. SECURITY DEFINER so the first membership row can be written before the
+-- caller is a member. Called by the app on sign-in.
+create or replace function public.eu_bootstrap_org(org_name text default 'My Organisation')
+returns uuid language plpgsql security definer set search_path = public as $$
+declare existing uuid; new_org uuid;
+begin
+  select org_id into existing
+  from public.eu_org_members where user_id = auth.uid() limit 1;
+  if existing is not null then return existing; end if;
+
+  insert into public.eu_orgs (name, created_by)
+  values (coalesce(nullif(org_name, ''), 'My Organisation'), auth.uid())
+  returning id into new_org;
+
+  insert into public.eu_org_members (org_id, user_id, role)
+  values (new_org, auth.uid(), 'owner');
+
+  return new_org;
+end $$;
+
+grant execute on function public.eu_bootstrap_org(text) to authenticated;
+
 -- ------------------------------------------------------------------ workers
 create table if not exists public.eu_workers (
   id             uuid primary key default gen_random_uuid(),
@@ -76,11 +99,13 @@ create table if not exists public.eu_dose_records (
   id            uuid primary key default gen_random_uuid(),
   org_id        uuid not null references public.eu_orgs (id) on delete cascade,
   worker_id     uuid references public.eu_workers (id) on delete set null,
+  worker_label  text,
   period        text,
   external_msv  numeric,
   internal_msv  numeric,
   total_msv     numeric,
   content_hash  text,
+  created_by    uuid references auth.users (id),
   created_at    timestamptz not null default now()
 );
 

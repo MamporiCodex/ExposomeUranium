@@ -17,6 +17,7 @@ import ReportsModule from "./reports";
 import { ChemicalManagementModule, SustainabilityModule } from "./modules";
 import { AccountBadge, AuthPanel, useCloud } from "./cloud";
 import EvidenceModule from "./evidence-module";
+import DoseRecords from "./dose-records";
 
 type Status = "Compliant" | "Watch" | "Exceedance";
 type Severity = "Critical" | "High" | "Medium" | "Closed";
@@ -47,6 +48,7 @@ type ChecklistState = Record<string, boolean>;
 const tabs = [
   "Command",
   "Exposure Register",
+  "Dose Records",
   "Personal Sampling",
   "Area Monitoring",
   "Medical Surveillance",
@@ -638,20 +640,27 @@ export default function Home() {
     setHydrated(true);
   }, []);
 
-  // On cloud sign-in, hydrate the workspace from Supabase (overrides local).
+  // On cloud sign-in, hydrate actions/checklist from the workspace blob and
+  // exposure records from the normalized eu_exposure_records table (authoritative).
   useEffect(() => {
     if (cloudMode !== "cloud" || !cloudSessionId) return;
     let active = true;
-    cloud.loadState().then((state) => {
-      if (!active || !state) return;
-      if (Array.isArray(state.exposureRecords)) {
+    (async () => {
+      const state = await cloud.loadState();
+      if (active && state) {
+        if (Array.isArray(state.actions)) setActions(state.actions as ActionItem[]);
+        if (state.checklist && typeof state.checklist === "object") {
+          setChecklist(state.checklist as ChecklistState);
+        }
+      }
+      const rows = await cloud.listExposure();
+      if (!active) return;
+      if (rows) {
+        setExposureRecords(rows as ExposureRecord[]);
+      } else if (state && Array.isArray(state.exposureRecords)) {
         setExposureRecords(state.exposureRecords as ExposureRecord[]);
       }
-      if (Array.isArray(state.actions)) setActions(state.actions as ActionItem[]);
-      if (state.checklist && typeof state.checklist === "object") {
-        setChecklist(state.checklist as ChecklistState);
-      }
-    });
+    })();
     return () => {
       active = false;
     };
@@ -660,11 +669,16 @@ export default function Home() {
 
   useEffect(() => {
     if (!hydrated) return;
-    const payload = { exposureRecords, actions, checklist };
-    window.localStorage.setItem(storageKey, JSON.stringify(payload));
+    window.localStorage.setItem(
+      storageKey,
+      JSON.stringify({ exposureRecords, actions, checklist }),
+    );
     if (cloudMode === "cloud" && cloudSessionId) {
+      // Exposure records are authoritative in eu_exposure_records; they are also
+      // mirrored into the workspace blob as a safe fallback for sessions where
+      // the phase-2 schema is not yet installed (load prefers the table).
       const handle = setTimeout(() => {
-        void cloud.saveState(payload);
+        void cloud.saveState({ exposureRecords, actions, checklist });
       }, 800);
       return () => clearTimeout(handle);
     }
@@ -695,26 +709,29 @@ export default function Home() {
     ),
   );
 
-  function addExposure() {
+  async function addExposure() {
     if (!newExposure.cohort.trim() || !newExposure.result.trim()) return;
-    setExposureRecords((records) => [
-      {
-        ...newExposure,
-        id: makeId("exp"),
-        cohort: newExposure.cohort.trim(),
-        result: newExposure.result.trim(),
-      },
-      ...records,
-    ]);
-    if (newExposure.status === "Exceedance") {
+    const clean = {
+      ...newExposure,
+      cohort: newExposure.cohort.trim(),
+      result: newExposure.result.trim(),
+    };
+    let inserted: ExposureRecord | null = null;
+    if (cloudMode === "cloud" && cloudSessionId) {
+      const remote = await cloud.addExposureRemote(clean);
+      if (remote) inserted = remote as ExposureRecord;
+    }
+    const record = inserted ?? { ...clean, id: makeId("exp") };
+    setExposureRecords((records) => [record, ...records]);
+    if (clean.status === "Exceedance") {
       setActions((items) => [
         {
           id: makeId("act"),
-          title: `Investigate ${newExposure.agent} result for ${newExposure.cohort}`,
-          owner: newExposure.owner,
+          title: `Investigate ${clean.agent} result for ${clean.cohort}`,
+          owner: clean.owner,
           due: "48 hours",
           severity: "High",
-          linkedArea: newExposure.area,
+          linkedArea: clean.area,
         },
         ...items,
       ]);
@@ -879,7 +896,9 @@ export default function Home() {
                   <p className="eyebrow">Record exposure result</p>
                   <h3>New monitoring entry</h3>
                 </div>
-                <span className="badge">Saved locally</span>
+                <span className="badge">
+                  {cloud.mode === "cloud" ? "Cloud - eu_exposure_records" : "Demo - saved locally"}
+                </span>
               </div>
               <div className="form-grid">
                 <label>
@@ -989,6 +1008,8 @@ export default function Home() {
             <ExposureTable rows={filteredRows} title="Exposure register" />
           </section>
         )}
+
+        {activeTab === "Dose Records" && <DoseRecords cloud={cloud} />}
 
         {activeTab === "Personal Sampling" && (
           <section className="workspace-grid">
