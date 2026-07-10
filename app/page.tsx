@@ -14,6 +14,7 @@ import {
   StatisticalAnalysisTool,
 } from "./tools";
 import ReportsModule from "./reports";
+import { ChemicalManagementModule, SustainabilityModule } from "./modules";
 
 type Status = "Compliant" | "Watch" | "Exceedance";
 type Severity = "Critical" | "High" | "Medium" | "Closed";
@@ -53,8 +54,10 @@ const tabs = [
   "Community Exposure",
   "Uranium Programs",
   "OEL Library",
+  "Chemical Management",
   "Compliance Matrix",
   "Reports",
+  "Sustainability",
   "Action Control",
 ];
 
@@ -1054,6 +1057,10 @@ export default function Home() {
             checklistComplete={checklistComplete}
           />
         )}
+
+        {activeTab === "Chemical Management" && <ChemicalManagementModule />}
+
+        {activeTab === "Sustainability" && <SustainabilityModule />}
 
         {activeTab === "Reports" && (
           <ReportsModule

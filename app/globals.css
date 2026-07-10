@@ -1238,6 +1238,59 @@ td {
   background: #dc2626;
 }
 
+.hazard-tiles {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.hazard-tile {
+  display: grid;
+  gap: 4px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-left-width: 4px;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.hazard-tile strong {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.hazard-tile span {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.hazard-tile.acid {
+  border-left-color: #dc2626;
+}
+
+.hazard-tile.base {
+  border-left-color: #2563eb;
+}
+
+.hazard-tile.oxidiser {
+  border-left-color: #ea580c;
+}
+
+.hazard-tile.organic {
+  border-left-color: #b45309;
+}
+
+.hazard-tile.reactive {
+  border-left-color: #7c3aed;
+}
+
+.hazard-tile.toxic {
+  border-left-color: #15803d;
+}
+
 .reports-shell {
   display: grid;
   gap: 14px;
@@ -1763,6 +1816,10 @@ td .ok {
 
   .report-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hazard-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .report-capa {
