@@ -15,6 +15,7 @@ import {
 } from "./tools";
 import ReportsModule from "./reports";
 import { ChemicalManagementModule, SustainabilityModule } from "./modules";
+import { AccountBadge, AuthPanel, useCloud } from "./cloud";
 
 type Status = "Compliant" | "Watch" | "Exceedance";
 type Severity = "Critical" | "High" | "Medium" | "Closed";
@@ -616,6 +617,9 @@ export default function Home() {
   const [newExposure, setNewExposure] = useState(blankExposure);
   const [newAction, setNewAction] = useState(blankAction);
   const [hydrated, setHydrated] = useState(false);
+  const cloud = useCloud();
+  const cloudMode = cloud.mode;
+  const cloudSessionId = cloud.session?.user.id ?? null;
 
   useEffect(() => {
     const saved = window.localStorage.getItem(storageKey);
@@ -632,13 +636,38 @@ export default function Home() {
     setHydrated(true);
   }, []);
 
+  // On cloud sign-in, hydrate the workspace from Supabase (overrides local).
+  useEffect(() => {
+    if (cloudMode !== "cloud" || !cloudSessionId) return;
+    let active = true;
+    cloud.loadState().then((state) => {
+      if (!active || !state) return;
+      if (Array.isArray(state.exposureRecords)) {
+        setExposureRecords(state.exposureRecords as ExposureRecord[]);
+      }
+      if (Array.isArray(state.actions)) setActions(state.actions as ActionItem[]);
+      if (state.checklist && typeof state.checklist === "object") {
+        setChecklist(state.checklist as ChecklistState);
+      }
+    });
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cloudMode, cloudSessionId]);
+
   useEffect(() => {
     if (!hydrated) return;
-    window.localStorage.setItem(
-      storageKey,
-      JSON.stringify({ exposureRecords, actions, checklist }),
-    );
-  }, [actions, checklist, exposureRecords, hydrated]);
+    const payload = { exposureRecords, actions, checklist };
+    window.localStorage.setItem(storageKey, JSON.stringify(payload));
+    if (cloudMode === "cloud" && cloudSessionId) {
+      const handle = setTimeout(() => {
+        void cloud.saveState(payload);
+      }, 800);
+      return () => clearTimeout(handle);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [actions, checklist, exposureRecords, hydrated, cloudMode, cloudSessionId]);
 
   const filteredRows = useMemo(() => {
     if (selectedArea === "All Areas") return exposureRecords;
@@ -754,6 +783,7 @@ export default function Home() {
             <h2>Occupational health, hygiene, radiation and exposome control</h2>
           </div>
           <div className="toolbar" aria-label="Dashboard controls">
+            <AccountBadge cloud={cloud} />
             <select
               aria-label="Filter by mine area"
               value={selectedArea}
@@ -1156,7 +1186,22 @@ export default function Home() {
             <ActionPanel actions={visibleActions} closeAction={closeAction} />
           </section>
         )}
+
+        <footer className="app-credit">
+          <p>
+            developed based on Exposure Science by <strong>Mpho Packer Motlhabane</strong>{" "}
+            (MSc Occ Hygiene, MAIOH, BOHS AFOH)
+          </p>
+          <span>
+            {cloud.mode === "cloud"
+              ? `Cloud workspace - signed in as ${cloud.email}`
+              : cloud.configured
+                ? "Demo mode - sign in to sync securely to the cloud"
+                : "Demo mode - local workspace"}
+          </span>
+        </footer>
       </section>
+      <AuthPanel cloud={cloud} />
     </main>
   );
 }

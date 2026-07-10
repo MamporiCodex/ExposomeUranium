@@ -462,9 +462,37 @@ export function SustainabilityModule() {
           Scoped to the environmental and social performance that only a uranium
           exposure platform can evidence: radiological stewardship, tailings and
           NORM, water, energy intensity, closure and community. Enterprise-wide
-          disclosure is handed to ClimateRisk360 (IFRS S2) and ESG360 (GRI) rather
-          than duplicated here.
+          disclosure is delegated to the integrated ESG360 and ClimateRisk360
+          platforms below rather than duplicated here.
         </p>
+      </article>
+
+      <article className="panel">
+        <div className="panel-heading">
+          <div>
+            <p className="eyebrow">Integrated disclosure suite</p>
+            <h3>Enterprise ESG and climate platforms</h3>
+          </div>
+          <span className="badge">Connected apps</span>
+        </div>
+        <div className="integration-grid">
+          <a className="integration-card" href="https://esg360.riskexposome360.com" target="_blank" rel="noopener noreferrer">
+            <h4>ESG360</h4>
+            <span>
+              Enterprise ESG management across GRI, IFRS, ESRS and JSE with SDG
+              alignment. Handles group-level social and governance disclosure.
+            </span>
+            <b>Open ESG360 -&gt;</b>
+          </a>
+          <a className="integration-card" href="https://climaterisk360.riskexposome360.com" target="_blank" rel="noopener noreferrer">
+            <h4>ClimateRisk360</h4>
+            <span>
+              Climate risk assessment and IFRS S2 / TCFD disclosure with NGFS
+              scenario analysis, transition and physical risk and carbon cost.
+            </span>
+            <b>Open ClimateRisk360 -&gt;</b>
+          </a>
+        </div>
       </article>
 
       <article className="panel tool-panel">
