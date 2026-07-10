@@ -1239,6 +1239,25 @@ td {
   background: #dc2626;
 }
 
+.hash-value {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 13px;
+  word-break: break-all;
+}
+
+td.hash-value {
+  color: var(--teal-dark);
+  font-size: 12px;
+}
+
+.tool-hint code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #eef2f0;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 12px;
+}
+
 .app-credit {
   margin-top: 20px;
   padding: 18px 4px 6px;

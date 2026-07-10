@@ -10,6 +10,20 @@ export type WorkspaceState = {
   checklist?: unknown;
 };
 
+export type EvidenceRow = {
+  root_hash: string;
+  record_count: number;
+  algo: string;
+  status: string;
+  hedera_topic_id: string | null;
+  hedera_sequence: number | null;
+  consensus_timestamp: string | null;
+  tx_id: string | null;
+  sealed_at: string;
+};
+
+const EVIDENCE_TABLE = "eu_evidence";
+
 export type CloudApi = {
   configured: boolean;
   session: Session | null;
@@ -25,6 +39,8 @@ export type CloudApi = {
   signOut: () => Promise<void>;
   loadState: () => Promise<WorkspaceState | null>;
   saveState: (state: WorkspaceState) => Promise<void>;
+  loadEvidence: () => Promise<EvidenceRow | null>;
+  sealEvidence: (rootHash: string, recordCount: number, topicId: string | null) => Promise<EvidenceRow | null>;
 };
 
 export function useCloud(): CloudApi {
@@ -108,6 +124,46 @@ export function useCloud(): CloudApi {
     [session],
   );
 
+  const loadEvidence = useCallback(async (): Promise<EvidenceRow | null> => {
+    if (!supabase || !session) return null;
+    const { data, error: err } = await supabase
+      .from(EVIDENCE_TABLE)
+      .select("root_hash, record_count, algo, status, hedera_topic_id, hedera_sequence, consensus_timestamp, tx_id, sealed_at")
+      .eq("user_id", session.user.id)
+      .maybeSingle();
+    if (err) return null;
+    return (data as EvidenceRow) ?? null;
+  }, [session]);
+
+  const sealEvidence = useCallback(
+    async (rootHash: string, recordCount: number, topicId: string | null): Promise<EvidenceRow | null> => {
+      if (!supabase || !session) return null;
+      const row = {
+        user_id: session.user.id,
+        root_hash: rootHash,
+        record_count: recordCount,
+        algo: "sha-256",
+        status: "pending",
+        hedera_topic_id: topicId,
+        hedera_sequence: null,
+        consensus_timestamp: null,
+        tx_id: null,
+        sealed_at: new Date().toISOString(),
+      };
+      const { data, error: err } = await supabase
+        .from(EVIDENCE_TABLE)
+        .upsert(row, { onConflict: "user_id" })
+        .select("root_hash, record_count, algo, status, hedera_topic_id, hedera_sequence, consensus_timestamp, tx_id, sealed_at")
+        .maybeSingle();
+      if (err) {
+        setNotice("Evidence seal held locally - run the phase-2 schema to enable cloud anchoring.");
+        return null;
+      }
+      return (data as EvidenceRow) ?? null;
+    },
+    [session],
+  );
+
   return {
     configured: isSupabaseConfigured,
     session,
@@ -123,6 +179,8 @@ export function useCloud(): CloudApi {
     signOut,
     loadState,
     saveState,
+    loadEvidence,
+    sealEvidence,
   };
 }
 

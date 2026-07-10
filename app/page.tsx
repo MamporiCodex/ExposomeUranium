@@ -16,6 +16,7 @@ import {
 import ReportsModule from "./reports";
 import { ChemicalManagementModule, SustainabilityModule } from "./modules";
 import { AccountBadge, AuthPanel, useCloud } from "./cloud";
+import EvidenceModule from "./evidence-module";
 
 type Status = "Compliant" | "Watch" | "Exceedance";
 type Severity = "Critical" | "High" | "Medium" | "Closed";
@@ -58,6 +59,7 @@ const tabs = [
   "Chemical Management",
   "Compliance Matrix",
   "Reports",
+  "Evidence Integrity",
   "Sustainability",
   "Action Control",
 ];
@@ -1089,6 +1091,10 @@ export default function Home() {
         )}
 
         {activeTab === "Chemical Management" && <ChemicalManagementModule />}
+
+        {activeTab === "Evidence Integrity" && (
+          <EvidenceModule records={exposureRecords} cloud={cloud} />
+        )}
 
         {activeTab === "Sustainability" && <SustainabilityModule />}
 
