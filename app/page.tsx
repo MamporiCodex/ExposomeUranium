@@ -1045,7 +1045,7 @@ export default function Home() {
               </p>
               <a
                 className="integration-card"
-                href="https://occupass-virid.vercel.app"
+                href="https://occupass.riskexposome360.com"
                 target="_blank"
                 rel="noopener noreferrer"
               >
